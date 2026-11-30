@@ -503,11 +503,30 @@ if (panel && host) {
   };
 
   let tween = null;
+  let currentView = 'planta';
+
+  /* en pantallas verticales se reorienta el encuadre: el eje largo del
+     complejo pasa a correr en profundidad y la cámara se aleja un poco */
+  function portraitView() {
+    return camera.aspect < 1.1;
+  }
+  let portraitMode = null;
+
+  function viewPos(v) {
+    const tgt = new THREE.Vector3(...v.tgt);
+    const pos = new THREE.Vector3(...v.pos);
+    if (!portraitView()) return { pos, tgt };
+    const off = pos.clone().sub(tgt);
+    off.applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.95);
+    off.multiplyScalar(1.55);
+    tgt.y -= 30;
+    return { pos: off.add(tgt), tgt };
+  }
 
   function focus(name, instant) {
     const v = VIEWS[name] || VIEWS.planta;
-    const pos = new THREE.Vector3(...v.pos);
-    const tgt = new THREE.Vector3(...v.tgt);
+    currentView = VIEWS[name] ? name : 'planta';
+    const { pos, tgt } = viewPos(v);
     document.querySelectorAll('[data-pview]').forEach(b => b.classList.toggle('on', b.dataset.pview === name));
     if (instant) {
       camera.position.copy(pos);
@@ -540,6 +559,11 @@ if (panel && host) {
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     composer.setSize(w, h);
+    const pm = portraitView();
+    if (pm !== portraitMode) {
+      portraitMode = pm;
+      focus(currentView, true);
+    }
     updateLabels();
   }
   new ResizeObserver(resize).observe(panel);

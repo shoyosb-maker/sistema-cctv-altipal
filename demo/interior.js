@@ -531,7 +531,7 @@ function init() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 60;
-  controls.maxDistance = 760;
+  controls.maxDistance = 2200;
   controls.maxPolarAngle = 1.42;
   controls.enablePan = false;
 
@@ -542,11 +542,26 @@ function init() {
   };
 
   let tween = null;
+  let currentIView = 'radar';
+  let portraitMode = null;
+
+  /* en vertical el plano no cabe: se aleja la cámara para verlo completo */
+  function portraitView() {
+    return camera.aspect < 1.1;
+  }
+
+  function viewPos(v) {
+    const tgt = new THREE.Vector3(...v.tgt);
+    const pos = new THREE.Vector3(...v.pos);
+    if (!portraitView()) return { pos, tgt };
+    const k = Math.min(3.2, 1.02 / camera.aspect);
+    return { pos: pos.sub(tgt).multiplyScalar(k).add(tgt), tgt };
+  }
 
   function focus(name, instant) {
     const v = VIEWS[name] || VIEWS.radar;
-    const pos = new THREE.Vector3(...v.pos);
-    const tgt = new THREE.Vector3(...v.tgt);
+    currentIView = VIEWS[name] ? name : 'radar';
+    const { pos, tgt } = viewPos(v);
     document.querySelectorAll('[data-iview]').forEach(b => b.classList.toggle('on', b.dataset.iview === name));
     if (instant) {
       camera.position.copy(pos);
@@ -579,6 +594,11 @@ function init() {
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     composer.setSize(w, h);
+    const pm = portraitView();
+    if (pm !== portraitMode) {
+      portraitMode = pm;
+      focus(currentIView, true);
+    }
     updateLabels();
   }
   new ResizeObserver(resize).observe(panel);
