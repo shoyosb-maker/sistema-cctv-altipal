@@ -182,65 +182,30 @@
   #hud-people-cell{display:none}
   body[data-scene="interior"] #hud-people-cell{display:inline}
   .alarm-badge{
-    display:inline-flex; align-items:center; gap:11px; flex-direction:row-reverse;
-    padding:6px 18px 6px 7px; border-radius:999px; cursor:pointer; pointer-events:auto;
-    border:0; outline:0;
+    display:inline-flex; align-items:center; gap:10px; flex-direction:row-reverse;
+    padding:0; border:0; outline:0; cursor:pointer; pointer-events:auto;
+    background:none; box-shadow:none;
+    backdrop-filter:none; -webkit-backdrop-filter:none;
     font-family:-apple-system,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-    background:
-      linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.05) 48%, rgba(255,255,255,.11)),
-      radial-gradient(120% 150% at 18% 0%, rgba(255,190,150,.22), transparent 62%),
-      radial-gradient(130% 150% at 96% 108%, rgba(120,205,255,.24), transparent 64%);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.45),
-      inset 0 0 0 1px rgba(255,255,255,.16),
-      inset 0 -7px 14px rgba(4,14,24,.28),
-      0 12px 30px rgba(0,0,0,.36);
-    backdrop-filter:blur(20px) saturate(1.75);
-    -webkit-backdrop-filter:blur(20px) saturate(1.75);
-    transition:transform .3s cubic-bezier(.2,.8,.3,1), box-shadow .3s ease;
+    transition:opacity .22s ease;
   }
-  .alarm-badge:hover{
-    transform:translateY(-1.5px);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.55),
-      inset 0 0 0 1px rgba(255,255,255,.22),
-      inset 0 -7px 14px rgba(4,14,24,.26),
-      0 16px 38px rgba(0,0,0,.42);
-  }
-  .alarm-badge:active{transform:scale(.975)}
-  .alarm-badge:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,120,100,.85), 0 12px 30px rgba(0,0,0,.4)}
+  .alarm-badge:hover{opacity:.85}
+  .alarm-badge:active{opacity:.68}
+  .alarm-badge:focus-visible{outline:1.5px solid rgba(255,120,100,.7); outline-offset:4px; border-radius:999px}
   .alarm-badge > span{
-    font-size:12.5px; font-weight:600; letter-spacing:.1px; text-transform:none;
-    color:rgba(240,247,255,.94); text-shadow:0 1px 3px rgba(0,0,0,.45);
+    font-size:12px; font-weight:600; letter-spacing:.1px; text-transform:none;
+    color:rgba(220,235,248,.82); text-shadow:0 1px 6px rgba(0,0,0,.45);
   }
   .alarm-badge > b{
-    position:relative; width:38px; height:38px; min-width:38px; border-radius:50%;
-    display:grid; place-items:center; box-sizing:border-box; overflow:hidden;
-    font-family:inherit; font-size:17px; font-weight:700; line-height:1; letter-spacing:0;
+    position:relative; width:34px; height:34px; min-width:34px; border-radius:50%;
+    display:grid; place-items:center; box-sizing:border-box;
+    font-family:inherit; font-size:15px; font-weight:700; line-height:1; letter-spacing:0;
     color:#fff; font-variant-numeric:tabular-nums;
-    text-shadow:0 1px 2px rgba(150,12,0,.55);
-    background:radial-gradient(130% 130% at 32% 14%, #ff8b74 0%, #ff5b44 36%, #ef301c 72%, #c81d0f 100%);
-    box-shadow:
-      inset 0 1px 1.5px rgba(255,255,255,.7),
-      inset 0 -3px 9px rgba(126,14,0,.5),
-      0 1px 2px rgba(0,0,0,.3),
-      0 4px 12px rgba(255,66,46,.38);
-    transition:box-shadow .3s ease, transform .3s cubic-bezier(.2,.8,.3,1);
+    background:#d93b2b; box-shadow:none;
+    transition:background .3s ease;
   }
-  .alarm-badge > b::before{
-    content:""; position:absolute; left:13%; top:6%; width:56%; height:38%;
-    border-radius:50%; pointer-events:none;
-    background:linear-gradient(158deg, rgba(255,255,255,.78), rgba(255,255,255,0) 72%);
-    filter:blur(1.2px);
-  }
-  .alarm-badge > b.hot{
-    box-shadow:
-      inset 0 1px 1.5px rgba(255,255,255,.7),
-      inset 0 -3px 9px rgba(126,14,0,.5),
-      0 1px 2px rgba(0,0,0,.3),
-      0 6px 20px rgba(255,66,46,.62);
-  }
-  .alarm-badge > b.pop{animation:iosPop .52s cubic-bezier(.2,1.35,.4,1)}
+  .alarm-badge > b.hot{background:#cb2f20}
+  .alarm-badge > b.pop{animation:iosPop .5s cubic-bezier(.2,1.35,.4,1)}
   @keyframes iosPop{0%{transform:scale(.76)} 58%{transform:scale(1.13)} 100%{transform:scale(1)}}
   .stage-tools{display:flex; align-items:center; justify-content:center; gap:16px; padding:8px 0 4px; pointer-events:none}
   .stage-tools .layers{pointer-events:auto}
