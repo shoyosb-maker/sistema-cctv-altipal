@@ -43,5 +43,9 @@ encima la textura de cada persona.
 
 ## Publicación
 
-El sitio se publica desde `demo/` con GitHub Pages mediante el flujo de trabajo
-`.github/workflows/pages.yml` (Settings → Pages → Source: *GitHub Actions*).
+El sitio se sirve desde la raíz del repositorio con GitHub Pages
+(*Settings → Pages → Deploy from a branch: `main` / root*). El
+[`index.html`](./index.html) de la raíz redirige a [`demo/`](./demo/) y el
+archivo `.nojekyll` evita que Jekyll procese los archivos estáticos.
+
+URL: <https://shoyosb-maker.github.io/sistema-cctv-altipal/>
