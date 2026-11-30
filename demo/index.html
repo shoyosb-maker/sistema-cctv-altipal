@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero CCTV · Altipal Girardota</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="theme-color" content="#050409">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <style>
@@ -1603,6 +1603,7 @@
     if (window.IdCard3D) window.IdCard3D.open(idIndex);
   });
   document.addEventListener('idcard-change', e => { idIndex = e.detail; renderIdCard(); });
+  document.addEventListener('idcard-assets', () => renderIdCard());
 
   /* el visor 3D llega como módulo: se engancha cuando esté disponible */
   let idBootTries = 0;

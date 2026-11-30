@@ -111,6 +111,35 @@ if (panel && host) {
   for (let i = -7; i <= 7; i++) bar(24, 1.4, i * 46, 116, 0x9ff6ff, 0.3);
   box(240, 0.5, 150, 70, 0.45, 40, new THREE.MeshStandardMaterial({ color: 0x081a26, metalness: 0.2, roughness: 0.9 }), false);
 
+  /* marca de Fundaserinco pintada en el parqueadero */
+  const yardLogo = new Image();
+  yardLogo.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = Math.round((1024 * yardLogo.height) / yardLogo.width);
+    const g = c.getContext('2d');
+    g.shadowColor = 'rgba(150,215,255,.75)';
+    g.shadowBlur = 28;
+    g.globalAlpha = 0.45;
+    g.drawImage(yardLogo, 0, 0, c.width, c.height);
+    g.shadowBlur = 0;
+    g.globalAlpha = 1;
+    g.filter = 'brightness(1.35) saturate(1.15)';
+    g.drawImage(yardLogo, 0, 0, c.width, c.height);
+    g.filter = 'none';
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const decal = new THREE.Mesh(
+      new THREE.PlaneGeometry(62, (62 * c.height) / c.width),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.94, depthWrite: false, toneMapped: false })
+    );
+    decal.rotation.x = -Math.PI / 2;
+    decal.position.set(-6, 0.75, 56);
+    scene.add(decal);
+  };
+  yardLogo.src = 'assets/fundaserinco-logo.png';
+
   /* ---------- bodega principal ---------- */
   const WH = { w: 176, h: 38, d: 92, z: -30 };
   box(WH.w, WH.h, WH.d, 0, WH.h / 2, WH.z, wallMat);

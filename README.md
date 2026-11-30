@@ -15,9 +15,13 @@ credenciales de acceso modeladas en Blender.
 | `demo/idcard3d.js` | Carné de acceso 3D (modelo glTF + texturas por persona) |
 | `demo/report-pdf.js` | Generador del informe diario en PDF (sin dependencias) |
 | `demo/brand-logos.js` | Logos de marca embebidos (PDF y pantalla de carga) |
-| `demo/assets/` | `card.glb`, videos de la pantalla de carga |
+| `demo/assets/` | `card.glb`, retratos de las credenciales, logos y videos de la pantalla de carga |
 | `blender/build_card.py` | Modelado del carné y exportación a glTF |
 | `blender/build_scene.py` | Modelado del mapa territorial |
+
+Las credenciales usan los retratos de `demo/assets/faces/` (un JPG por
+documento) y el logo de ALTIPAL en la cara frontal; la marca de Fundaserinco
+está pintada en el parqueadero de la escena 3D (`demo/plant.js`).
 
 ## Uso local
 

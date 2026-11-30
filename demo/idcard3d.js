@@ -34,6 +34,34 @@ const hash = seed => {
   };
 };
 
+/* retratos por credencial y logo de marca; se precargan al iniciar */
+const PHOTOS = {
+  'OP-01': 'assets/faces/op-01.jpg',
+  'MG-01': 'assets/faces/mg-01.jpg',
+  'SUP-01': 'assets/faces/sup-01.jpg',
+  'CON-02': 'assets/faces/con-02.jpg',
+  'SEG-01': 'assets/faces/seg-01.jpg',
+  'ADM-01': 'assets/faces/adm-01.jpg'
+};
+const photos = new Map();
+let brandLogo = null;
+
+const loadImage = src => new Promise(resolve => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => resolve(null);
+  img.src = src;
+});
+
+const assetsReady = Promise.all([
+  loadImage('assets/altipal-logo.png').then(img => { brandLogo = img; }),
+  ...Object.entries(PHOTOS).map(([id, src]) => loadImage(src).then(img => { if (img) photos.set(id, img); }))
+]).then(() => {
+  cache.clear();
+  if (viewer.open && matFront) applyTextures(viewer.index);
+  document.dispatchEvent(new CustomEvent('idcard-assets'));
+});
+
 const initialsOf = n => n.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
 function spaced(ctx, text, x, y, sp, align) {
@@ -209,14 +237,32 @@ function paintFront(card) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(px, py, pw, ph, [30, 30, 30, 74]);
-  const grad = ctx.createLinearGradient(px, py, px + pw, py + ph);
-  grad.addColorStop(0, '#241049');
-  grad.addColorStop(0.42, '#6a44c4');
-  grad.addColorStop(0.72, '#361a63');
-  grad.addColorStop(1, '#120828');
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.clip();
+  const photo = photos.get(card.id);
+  if (photo) {
+    /* retrato real con recorte "cover" y sesgo hacia el rostro */
+    const ar = pw / ph;
+    let sw = photo.width, sh = photo.height;
+    if (sw / sh > ar) sw = sh * ar; else sh = sw / ar;
+    const sx = (photo.width - sw) / 2;
+    const sy = Math.max(0, Math.min(photo.height - sh, (photo.height - sh) * 0.3));
+    ctx.clip();
+    ctx.drawImage(photo, sx, sy, sw, sh, px, py, pw, ph);
+    const tint = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    tint.addColorStop(0, 'rgba(70,34,138,.38)');
+    tint.addColorStop(0.5, 'rgba(56,26,110,.16)');
+    tint.addColorStop(1, 'rgba(124,64,224,.32)');
+    ctx.fillStyle = tint;
+    ctx.fillRect(px, py, pw, ph);
+  } else {
+    const grad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    grad.addColorStop(0, '#241049');
+    grad.addColorStop(0.42, '#6a44c4');
+    grad.addColorStop(0.72, '#361a63');
+    grad.addColorStop(1, '#120828');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.clip();
+  }
   const light = ctx.createRadialGradient(px + pw * 0.46, py + ph * 0.24, 20, px + pw * 0.46, py + ph * 0.24, pw * 0.9);
   light.addColorStop(0, 'rgba(216,205,255,.18)');
   light.addColorStop(0.5, 'rgba(190,168,255,.09)');
@@ -224,41 +270,36 @@ function paintFront(card) {
   ctx.fillStyle = light;
   ctx.fillRect(px, py, pw, ph);
 
-  /* iniciales */
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  /* busto holográfico */
-  const bustH = ctx.createLinearGradient(0, py + ph * 0.2, 0, py + ph);
-  bustH.addColorStop(0, 'rgba(214,200,255,.26)');
-  bustH.addColorStop(0.55, 'rgba(178,150,255,.15)');
-  bustH.addColorStop(1, 'rgba(120,80,220,.08)');
-  ctx.fillStyle = bustH;
-  ctx.beginPath();
-  ctx.arc(px + pw / 2, py + ph * 0.34, pw * 0.155, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(px + pw * 0.14, py + ph);
-  ctx.quadraticCurveTo(px + pw * 0.5, py + ph * 0.5, px + pw * 0.86, py + ph);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(px + pw * 0.14, py + ph);
-  ctx.quadraticCurveTo(px + pw * 0.5, py + ph * 0.5, px + pw * 0.86, py + ph);
-  ctx.closePath();
-  ctx.fill();
+  if (!photo) {
+    /* busto holográfico + monograma cuando no hay retrato */
+    const bustH = ctx.createLinearGradient(0, py + ph * 0.2, 0, py + ph);
+    bustH.addColorStop(0, 'rgba(214,200,255,.26)');
+    bustH.addColorStop(0.55, 'rgba(178,150,255,.15)');
+    bustH.addColorStop(1, 'rgba(120,80,220,.08)');
+    ctx.fillStyle = bustH;
+    ctx.beginPath();
+    ctx.arc(px + pw / 2, py + ph * 0.34, pw * 0.155, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(px + pw * 0.14, py + ph);
+    ctx.quadraticCurveTo(px + pw * 0.5, py + ph * 0.5, px + pw * 0.86, py + ph);
+    ctx.closePath();
+    ctx.fill();
 
-  /* monograma */
-  const mono = ctx.createLinearGradient(px, py, px + pw, py + ph);
-  mono.addColorStop(0, 'rgba(255,255,255,.62)');
-  mono.addColorStop(0.6, 'rgba(220,232,255,.44)');
-  mono.addColorStop(1, 'rgba(150,120,255,.3)');
-  ctx.fillStyle = mono;
-  ctx.font = `700 ${ph * 0.11}px ${FONT}`;
-  spaced(ctx, initialsOf(card.name), px + pw / 2, py + ph * 0.885, 16, 'center');
+    const mono = ctx.createLinearGradient(px, py, px + pw, py + ph);
+    mono.addColorStop(0, 'rgba(255,255,255,.62)');
+    mono.addColorStop(0.6, 'rgba(220,232,255,.44)');
+    mono.addColorStop(1, 'rgba(150,120,255,.3)');
+    ctx.fillStyle = mono;
+    ctx.font = `700 ${ph * 0.11}px ${FONT}`;
+    spaced(ctx, initialsOf(card.name), px + pw / 2, py + ph * 0.885, 16, 'center');
+  }
 
   /* arcos de radar sobre el retrato */
-  ctx.strokeStyle = 'rgba(255,255,255,.22)';
+  ctx.strokeStyle = photo ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.22)';
   ctx.lineWidth = 2;
   for (let i = 1; i <= 3; i++) {
     ctx.beginPath();
@@ -279,7 +320,7 @@ function paintFront(card) {
   /* degradado inferior del retrato */
   const fade = ctx.createLinearGradient(0, py + ph * 0.6, 0, py + ph);
   fade.addColorStop(0, 'rgba(10,6,24,0)');
-  fade.addColorStop(1, 'rgba(10,6,24,.92)');
+  fade.addColorStop(1, photo ? 'rgba(10,6,24,.58)' : 'rgba(10,6,24,.92)');
   ctx.fillStyle = fade;
   ctx.fillRect(px, py + ph * 0.6, pw, ph * 0.4);
   ctx.restore();
@@ -377,17 +418,32 @@ function paintFront(card) {
   ctx.fillText(card.role, 226, ny + 220);
   ctx.restore();
 
-  /* emblema inferior derecho */
-  emblem(ctx, 890, 1150, 74, 'rgba(234,243,255,.9)');
-  ctx.save();
-  ctx.fillStyle = INK;
-  ctx.font = `700 34px ${FONT}`;
-  ctx.textAlign = 'center';
-  spaced(ctx, 'ALTIPAL', 890, 1290, 8, 'center');
-  ctx.font = `500 20px ${FONT}`;
-  ctx.fillStyle = DIM;
-  spaced(ctx, 'CCTV', 890, 1322, 8, 'center');
-  ctx.restore();
+  /* emblema y logo de marca inferior derecho */
+  emblem(ctx, 858, 1112, 62, 'rgba(234,243,255,.9)');
+  if (brandLogo) {
+    const lw = 172;
+    const lh = Math.round((brandLogo.height / brandLogo.width) * lw);
+    ctx.save();
+    ctx.globalAlpha = 0.96;
+    ctx.drawImage(brandLogo, 858 - lw / 2, 1196, lw, lh);
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = DIM;
+    ctx.font = `500 16px ${FONT}`;
+    ctx.textAlign = 'center';
+    spaced(ctx, 'SISTEMA CCTV', 858, 1196 + lh + 26, 5, 'center');
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.fillStyle = INK;
+    ctx.font = `700 34px ${FONT}`;
+    ctx.textAlign = 'center';
+    spaced(ctx, 'ALTIPAL', 890, 1290, 8, 'center');
+    ctx.font = `500 20px ${FONT}`;
+    ctx.fillStyle = DIM;
+    spaced(ctx, 'CCTV', 890, 1322, 8, 'center');
+    ctx.restore();
+  }
 
   /* pie */
   ctx.save();
@@ -558,7 +614,7 @@ function renderLoop() {
   viewer.raf = requestAnimationFrame(renderLoop);
   const dt = Math.min(clock.getDelta(), 0.05);
   if (!viewer.dragging) {
-    viewer.yaw += dt * 0.55 + viewer.vel;
+    viewer.yaw += dt * 0.30 + viewer.vel;
     viewer.vel *= 0.94;
   }
   if (cardGroup) {
