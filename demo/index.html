@@ -977,9 +977,57 @@
   .msheet-row:hover{background:rgba(255,255,255,.06); color:#fff}
   .msheet-row.on{background:rgba(34,230,255,.16); color:#fff}
   .msheet-row.on i{background:var(--cyan); opacity:1; box-shadow:0 0 8px var(--cyan)}
+  /* ---------- cajon lateral de paneles (movil) ---------- */
+  .drawer{position:fixed; inset:0; z-index:145; visibility:hidden; pointer-events:none}
+  .drawer-backdrop{
+    position:absolute; inset:0; background:rgba(2,7,13,.62);
+    backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+    opacity:0; transition:opacity .26s ease;
+  }
+  .drawer-panel{
+    position:absolute; left:0; top:0; bottom:0; width:min(88vw,420px);
+    display:flex; flex-direction:column;
+    padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(12,34,52,.99), rgba(4,11,19,.995));
+    box-shadow:26px 0 70px rgba(0,0,0,.65), inset -1px 0 0 rgba(255,255,255,.08);
+    transform:translateX(-104%); transition:transform .3s cubic-bezier(.2,.8,.3,1);
+  }
+  body.drawer-open .drawer{visibility:visible; pointer-events:auto}
+  body.drawer-open .drawer-backdrop{opacity:1}
+  body.drawer-open .drawer-panel{transform:none}
+  .drawer-head{
+    flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:4px 6px 10px; margin-bottom:10px; border-bottom:1px solid rgba(34,230,255,.16);
+  }
+  .drawer-title{font-size:9.5px; font-weight:600; letter-spacing:2.4px; text-transform:uppercase; color:#9fc4d8}
+  .drawer-x{
+    width:36px; height:36px; flex:none; border:0; border-radius:11px; cursor:pointer;
+    font-family:inherit; font-size:13px; color:#cfe9ff; background:rgba(255,255,255,.07);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .drawer-body{
+    flex:1; min-height:0; display:flex; flex-direction:column; gap:10px;
+    overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+    -webkit-overflow-scrolling:touch; padding:0 2px 4px 0;
+  }
+  .drawer .drawer-body .dock,
+  .drawer .drawer-body .col-l,
+  .drawer .drawer-body .col-r{
+    display:flex; flex-direction:column; gap:10px; flex:none;
+    width:100%; height:auto; min-height:0;
+  }
+  .drawer .drawer-body .panel{height:auto; max-height:none; min-height:150px; flex:none}
+  .drawer .drawer-body .loglist,
+  .drawer .drawer-body .roster,
+  .drawer .drawer-body .vehlist,
+  .drawer .drawer-body .feed,
+  .drawer .drawer-body .health-list{flex:none; overflow:visible; max-height:none}
+  .drawer .drawer-body .ch{flex:none; height:118px; min-height:118px}
+  .drawer .drawer-body .chart-split{flex:none; min-height:118px}
+  .drawer .drawer-body .idcard{flex:none}
   /* ---------- móvil ---------- */
   @media (max-width:760px){
-    .shell{grid-template-rows:auto minmax(0,1fr) 46px; padding:8px 10px 4px}
+    .shell{grid-template-rows:auto minmax(0,1fr) 46px; padding:8px 10px calc(4px + env(safe-area-inset-bottom)); height:100dvh}
     header{grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; padding:0 2px 8px}
     .hd-l{display:none}
     .hd-c{grid-column:1 / -1; order:-1; justify-content:flex-start; gap:0; min-width:0}
@@ -1005,6 +1053,10 @@
       text-align:center; color:#fff; background:#d93b2b; font-variant-numeric:tabular-nums;
     }
     .m-nav-chev{font-size:13px; letter-spacing:0; opacity:.65}
+    .docknav{gap:8px}
+    .m-nav{width:auto; flex:1 1 auto; min-width:0}
+    .m-nav-cards{flex:0 0 auto; padding:0 14px}
+    .m-nav-cards .m-nav-txt{flex:none}
     .stage-tools{display:none}
     .navbtn{flex:none; padding:7px 12px; font-size:8px; letter-spacing:1.2px}
     .dock{grid-template-columns:repeat(2,minmax(0,1fr)); min-width:0}
@@ -1028,6 +1080,12 @@
     .report-grid{grid-template-columns:1fr}
     .toasts{right:10px; left:10px; top:auto; bottom:56px; justify-items:stretch}
     .modal-card{max-height:94vh}
+    /* el mapa ocupa la pantalla; las tarjetas viven en el cajon lateral */
+    body[data-view="dashboard"] .center{flex:1 1 auto; height:auto; min-height:0}
+    body:not([data-view="dashboard"]) .center,
+    body:not([data-view="dashboard"]) .views,
+    body:not([data-view="dashboard"]) .view.on{pointer-events:auto}
+    .view.on{-webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y}
   }
   /* pantallas muy estrechas: el donut necesita el ancho completo */
   @media (max-width:480px){
@@ -1259,6 +1317,10 @@
   </main>
 
   <footer class="docknav">
+    <button class="m-nav m-nav-cards" id="m-cards" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cards-drawer">
+      <span class="m-nav-ic" aria-hidden="true">&#9636;</span>
+      <span class="m-nav-txt">Paneles</span>
+    </button>
     <button class="m-nav" id="m-menu" type="button" aria-haspopup="dialog" aria-expanded="false">
       <span class="m-nav-ic" aria-hidden="true">☰</span>
       <span class="m-nav-txt" id="m-menu-label">Dashboard</span>
@@ -1298,6 +1360,18 @@
       <div class="msheet-list" id="m-sheet-scene"></div>
     </div>
   </div>
+</div>
+
+<!-- ============ CAJON LATERAL DE PANELES (MOVIL) ============ -->
+<div class="drawer" id="cards-drawer" aria-hidden="true">
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Paneles del tablero">
+    <div class="drawer-head">
+      <span class="drawer-title">Paneles del tablero</span>
+      <button class="drawer-x" type="button" id="drawer-close" aria-label="Cerrar paneles">&#10005;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
 </div>
 
 <div class="modal" id="alert-modal">
@@ -2528,6 +2602,7 @@
     mMenu.setAttribute('aria-expanded', 'true');
   }
   function closeSheet() {
+    if (mSheet.contains(document.activeElement)) mMenu.focus();
     mSheet.classList.remove('on');
     mSheet.setAttribute('aria-hidden', 'true');
     mMenu.setAttribute('aria-expanded', 'false');
@@ -2544,6 +2619,62 @@
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && mSheet.classList.contains('on')) closeSheet();
   });
+
+  /* ---------- cajon lateral de paneles (movil) ---------- */
+  const cardsDrawer = $('#cards-drawer');
+  const cardsBody = $('#drawer-body');
+  const cardsBtn = $('#m-cards');
+  const cardsMq = matchMedia('(max-width:760px)');
+  const layoutMain = document.querySelector('main');
+  const layoutCenter = document.querySelector('.center');
+  const colL = document.querySelector('.col-l');
+  const colR = document.querySelector('.col-r');
+  const dockEl = document.querySelector('.dock');
+
+  function refreshLayout() {
+    requestAnimationFrame(() => {
+      if (window.resizeCharts) window.resizeCharts();
+      window.dispatchEvent(new Event('layout-resize'));
+    });
+  }
+
+  function placeCards() {
+    if (cardsMq.matches) {
+      if (dockEl.parentElement !== cardsBody) cardsBody.append(dockEl, colL, colR);
+    } else if (dockEl.parentElement !== layoutMain || colL.parentElement !== layoutMain || colR.parentElement !== layoutMain) {
+      layoutMain.appendChild(dockEl);
+      layoutMain.insertBefore(colR, dockEl);
+      layoutMain.insertBefore(colL, layoutCenter);
+      closeCards();
+    }
+    refreshLayout();
+  }
+
+  function openCards() {
+    cardsDrawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('drawer-open');
+    cardsBtn.setAttribute('aria-expanded', 'true');
+    refreshLayout();
+  }
+
+  function closeCards() {
+    if (cardsDrawer.contains(document.activeElement)) cardsBtn.focus();
+    document.body.classList.remove('drawer-open');
+    cardsDrawer.setAttribute('aria-hidden', 'true');
+    cardsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  cardsBtn.addEventListener('click', openCards);
+  $('#drawer-close').addEventListener('click', closeCards);
+  cardsDrawer.addEventListener('click', e => {
+    if (e.target.hasAttribute('data-drawer-close')) closeCards();
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) closeCards();
+  });
+  if (cardsMq.addEventListener) cardsMq.addEventListener('change', placeCards);
+  else cardsMq.addListener(placeCards);
+  placeCards();
 
   /* ---------- Navegación entre vistas ---------- */
   function renderView(view) {
